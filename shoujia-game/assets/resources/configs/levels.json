@@ -1,0 +1,1200 @@
+{
+  "levels": [
+    {
+      "id": 1,
+      "name": "初识末日",
+      "background": "bg_wasteland_01",
+      "initialGold": 100,
+      "initialHp": 100,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.5,
+          "enemyTypes": ["normal"],
+          "enemyCount": 5,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 1.2,
+          "enemyTypes": ["normal"],
+          "enemyCount": 8,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal"],
+          "enemyCount": 10,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "straight",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 360, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 100,
+        "exp": 50
+      }
+    },
+    {
+      "id": 2,
+      "name": "机械来袭",
+      "background": "bg_wasteland_02",
+      "initialGold": 120,
+      "initialHp": 100,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.2,
+          "enemyTypes": ["normal"],
+          "enemyCount": 8,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "fast"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["fast"],
+          "enemyCount": 6,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "fast"],
+          "enemyCount": 12,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "curve",
+        "spawnPoint": { "x": 100, "y": 1280 },
+        "basePoint": { "x": 620, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 100, "y": 1280 },
+        { "x": 200, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 500, "y": 500 },
+        { "x": 620, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 150,
+        "exp": 60
+      }
+    },
+    {
+      "id": 3,
+      "name": "重装防线",
+      "background": "bg_wasteland_03",
+      "initialGold": 150,
+      "initialHp": 120,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.5,
+          "enemyTypes": ["normal", "tank"],
+          "enemyCount": 8,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 1.2,
+          "enemyTypes": ["fast", "normal"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank"],
+          "enemyCount": 3,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "fast", "tank"],
+          "enemyCount": 15,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "zigzag",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 100, "y": 1000 },
+        { "x": 620, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 200,
+        "exp": 80
+      }
+    },
+    {
+      "id": 4,
+      "name": "空中威胁",
+      "background": "bg_wasteland_04",
+      "initialGold": 180,
+      "initialHp": 120,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.2,
+          "enemyTypes": ["normal", "flying"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["fast", "flying"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["flying"],
+          "enemyCount": 8,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "fast", "flying", "tank"],
+          "enemyCount": 18,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "straight",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 360, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 250,
+        "exp": 100
+      }
+    },
+    {
+      "id": 5,
+      "name": "巨兽降临",
+      "background": "bg_wasteland_05",
+      "initialGold": 200,
+      "initialHp": 150,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "fast"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank", "flying"],
+          "enemyCount": 8,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["fast", "normal", "flying"],
+          "enemyCount": 15,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 3,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank", "normal"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 5,
+          "delay": 5,
+          "spawnInterval": 1.5,
+          "enemyTypes": ["boss", "normal", "tank"],
+          "enemyCount": 6,
+          "isElite": true
+        }
+      ],
+      "mapConfig": {
+        "pathType": "curve",
+        "spawnPoint": { "x": 100, "y": 1280 },
+        "basePoint": { "x": 620, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 100, "y": 1280 },
+        { "x": 200, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 500, "y": 500 },
+        { "x": 620, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 500,
+        "exp": 200
+      }
+    },
+    {
+      "id": 6,
+      "name": "疾风突袭",
+      "background": "bg_wasteland_06",
+      "initialGold": 220,
+      "initialHp": 150,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "fast"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["fast", "mech_dog"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["normal", "fast", "mech_dog"],
+          "enemyCount": 15,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "straight",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 360, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 300,
+        "exp": 120
+      }
+    },
+    {
+      "id": 7,
+      "name": "钢铁猎犬",
+      "background": "bg_wasteland_07",
+      "initialGold": 240,
+      "initialHp": 150,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["mech_dog", "normal"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["fast", "mech_dog"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["mech_dog"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["normal", "fast", "mech_dog"],
+          "enemyCount": 18,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "zigzag",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 100, "y": 1000 },
+        { "x": 620, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 350,
+        "exp": 140
+      }
+    },
+    {
+      "id": 8,
+      "name": "极速狂潮",
+      "background": "bg_wasteland_08",
+      "initialGold": 260,
+      "initialHp": 160,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["fast", "mech_dog"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["mech_dog", "normal", "fast"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["fast", "mech_dog"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["normal", "fast", "mech_dog"],
+          "enemyCount": 20,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "curve",
+        "spawnPoint": { "x": 100, "y": 1280 },
+        "basePoint": { "x": 620, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 100, "y": 1280 },
+        { "x": 200, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 500, "y": 500 },
+        { "x": 620, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 400,
+        "exp": 160
+      }
+    },
+    {
+      "id": 9,
+      "name": "猎杀时刻",
+      "background": "bg_wasteland_09",
+      "initialGold": 280,
+      "initialHp": 160,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["mech_dog", "fast", "normal"],
+          "enemyCount": 15,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["fast", "mech_dog"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["mech_dog", "normal"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["normal", "fast", "mech_dog"],
+          "enemyCount": 22,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "straight",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 360, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 450,
+        "exp": 180
+      }
+    },
+    {
+      "id": 10,
+      "name": "机械统领",
+      "background": "bg_wasteland_10",
+      "initialGold": 300,
+      "initialHp": 180,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "fast", "mech_dog"],
+          "enemyCount": 15,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["mech_dog", "fast"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["normal", "mech_dog", "fast"],
+          "enemyCount": 18,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank", "normal"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 5,
+          "delay": 5,
+          "spawnInterval": 1.5,
+          "enemyTypes": ["boss", "mech_dog", "fast"],
+          "enemyCount": 8,
+          "isElite": true
+        }
+      ],
+      "mapConfig": {
+        "pathType": "zigzag",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 100, "y": 1000 },
+        { "x": 620, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 600,
+        "exp": 250
+      }
+    },
+    {
+      "id": 11,
+      "name": "铁壁铜墙",
+      "background": "bg_wasteland_11",
+      "initialGold": 320,
+      "initialHp": 180,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.2,
+          "enemyTypes": ["tank", "normal"],
+          "enemyCount": 10,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["fast", "tank"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["tank", "mech_dog"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["normal", "tank", "fast"],
+          "enemyCount": 18,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "curve",
+        "spawnPoint": { "x": 100, "y": 1280 },
+        "basePoint": { "x": 620, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 100, "y": 1280 },
+        { "x": 200, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 500, "y": 500 },
+        { "x": 620, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 500,
+        "exp": 200
+      }
+    },
+    {
+      "id": 12,
+      "name": "重装集结",
+      "background": "bg_wasteland_12",
+      "initialGold": 340,
+      "initialHp": 200,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank", "normal", "fast"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["tank", "mech_dog"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["fast", "tank", "normal"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["tank", "normal", "fast", "mech_dog"],
+          "enemyCount": 20,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "straight",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 360, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 550,
+        "exp": 220
+      }
+    },
+    {
+      "id": 13,
+      "name": "钢铁洪流",
+      "background": "bg_wasteland_13",
+      "initialGold": 360,
+      "initialHp": 200,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank", "normal"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["fast", "tank", "mech_dog"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["tank", "fast"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["normal", "tank", "fast", "mech_dog"],
+          "enemyCount": 22,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "zigzag",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 100, "y": 1000 },
+        { "x": 620, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 600,
+        "exp": 240
+      }
+    },
+    {
+      "id": 14,
+      "name": "铜墙铁壁",
+      "background": "bg_wasteland_14",
+      "initialGold": 380,
+      "initialHp": 220,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank", "normal", "fast"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["tank", "mech_dog", "normal"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["fast", "tank"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["tank", "normal", "fast", "mech_dog"],
+          "enemyCount": 24,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "curve",
+        "spawnPoint": { "x": 100, "y": 1280 },
+        "basePoint": { "x": 620, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 100, "y": 1280 },
+        { "x": 200, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 500, "y": 500 },
+        { "x": 620, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 650,
+        "exp": 260
+      }
+    },
+    {
+      "id": 15,
+      "name": "毁灭者",
+      "background": "bg_wasteland_15",
+      "initialGold": 400,
+      "initialHp": 220,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["tank", "normal", "fast"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["mech_dog", "tank", "fast"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["tank", "normal", "mech_dog"],
+          "enemyCount": 18,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["fast", "tank", "normal", "mech_dog"],
+          "enemyCount": 22,
+          "isElite": false
+        },
+        {
+          "waveId": 5,
+          "delay": 5,
+          "spawnInterval": 1.5,
+          "enemyTypes": ["boss", "tank", "mech_dog"],
+          "enemyCount": 10,
+          "isElite": true
+        }
+      ],
+      "mapConfig": {
+        "pathType": "straight",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 360, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 800,
+        "exp": 300
+      }
+    },
+    {
+      "id": 16,
+      "name": "死亡空袭",
+      "background": "bg_wasteland_16",
+      "initialGold": 420,
+      "initialHp": 220,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 1.0,
+          "enemyTypes": ["flying", "normal"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["flying", "fast", "mech_dog"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["suicide", "normal"],
+          "enemyCount": 12,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["flying", "suicide", "fast", "tank"],
+          "enemyCount": 22,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "zigzag",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 100, "y": 1000 },
+        { "x": 620, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 700,
+        "exp": 280
+      }
+    },
+    {
+      "id": 17,
+      "name": "自爆军团",
+      "background": "bg_wasteland_17",
+      "initialGold": 440,
+      "initialHp": 240,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["suicide", "normal"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["suicide", "fast", "mech_dog"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["flying", "suicide"],
+          "enemyCount": 14,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["suicide", "tank", "normal", "flying"],
+          "enemyCount": 24,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "curve",
+        "spawnPoint": { "x": 100, "y": 1280 },
+        "basePoint": { "x": 620, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 100, "y": 1280 },
+        { "x": 200, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 500, "y": 500 },
+        { "x": 620, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 750,
+        "exp": 300
+      }
+    },
+    {
+      "id": 18,
+      "name": "终极混合",
+      "background": "bg_wasteland_18",
+      "initialGold": 460,
+      "initialHp": 240,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 0.9,
+          "enemyTypes": ["flying", "suicide", "normal"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["fast", "tank", "mech_dog"],
+          "enemyCount": 16,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["suicide", "flying", "fast"],
+          "enemyCount": 18,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["tank", "suicide", "normal", "flying", "mech_dog"],
+          "enemyCount": 26,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "straight",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 360, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 800,
+        "exp": 320
+      }
+    },
+    {
+      "id": 19,
+      "name": "末日狂潮",
+      "background": "bg_wasteland_19",
+      "initialGold": 480,
+      "initialHp": 260,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["suicide", "flying", "fast"],
+          "enemyCount": 18,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["mech_dog", "tank", "suicide"],
+          "enemyCount": 18,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["flying", "suicide", "normal", "fast"],
+          "enemyCount": 20,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 5,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["tank", "mech_dog", "flying", "suicide"],
+          "enemyCount": 26,
+          "isElite": false
+        }
+      ],
+      "mapConfig": {
+        "pathType": "zigzag",
+        "spawnPoint": { "x": 360, "y": 1280 },
+        "basePoint": { "x": 360, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 360, "y": 1280 },
+        { "x": 100, "y": 1000 },
+        { "x": 620, "y": 700 },
+        { "x": 360, "y": 500 },
+        { "x": 360, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 850,
+        "exp": 340
+      }
+    },
+    {
+      "id": 20,
+      "name": "最终决战",
+      "background": "bg_wasteland_20",
+      "initialGold": 500,
+      "initialHp": 300,
+      "waves": [
+        {
+          "waveId": 1,
+          "delay": 2,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["normal", "fast", "mech_dog", "tank"],
+          "enemyCount": 20,
+          "isElite": false
+        },
+        {
+          "waveId": 2,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["flying", "suicide", "fast", "mech_dog"],
+          "enemyCount": 20,
+          "isElite": false
+        },
+        {
+          "waveId": 3,
+          "delay": 3,
+          "spawnInterval": 0.7,
+          "enemyTypes": ["tank", "suicide", "normal", "flying"],
+          "enemyCount": 22,
+          "isElite": false
+        },
+        {
+          "waveId": 4,
+          "delay": 3,
+          "spawnInterval": 0.8,
+          "enemyTypes": ["mech_dog", "fast", "tank", "suicide", "flying"],
+          "enemyCount": 28,
+          "isElite": false
+        },
+        {
+          "waveId": 5,
+          "delay": 5,
+          "spawnInterval": 1.5,
+          "enemyTypes": ["boss", "tank", "suicide", "flying", "mech_dog", "fast", "normal"],
+          "enemyCount": 15,
+          "isElite": true
+        }
+      ],
+      "mapConfig": {
+        "pathType": "curve",
+        "spawnPoint": { "x": 100, "y": 1280 },
+        "basePoint": { "x": 620, "y": 200 },
+        "wallPoint": { "x": 360, "y": 500 }
+      },
+      "buildablePositions": [],
+      "enemyPath": [
+        { "x": 100, "y": 1280 },
+        { "x": 200, "y": 1000 },
+        { "x": 360, "y": 700 },
+        { "x": 500, "y": 500 },
+        { "x": 620, "y": 200 }
+      ],
+      "rewards": {
+        "gold": 1500,
+        "exp": 500
+      }
+    }
+  ]
+}

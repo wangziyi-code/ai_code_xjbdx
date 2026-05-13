@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>守家别掉线 - 第1关</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=ZCOOL+KuaiLe&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: #0a0a0a;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'ZCOOL KuaiLe', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', sans-serif;
+            overflow: hidden;
+        }
+
+        #game-wrapper {
+            position: relative;
+            width: 390px;
+            height: 844px;
+            background: #000;
+            border-radius: 40px;
+            padding: 12px;
+            box-shadow:
+                0 0 0 2px #333,
+                0 0 60px rgba(0,0,0,0.9),
+                inset 0 0 20px rgba(0,0,0,0.5);
+        }
+
+        #game-container {
+            width: 100%;
+            height: 100%;
+            background: #1a1510;
+            border-radius: 32px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        #gameCanvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+            border-radius: 32px;
+        }
+
+        .notch {
+            position: absolute;
+            top: 8px;
+            left: 50%;
+            transform: translateX(-50%);
+            width: 120px;
+            height: 28px;
+            background: #000;
+            border-radius: 14px;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        .controls-hint {
+            position: absolute;
+            bottom: -40px;
+            left: 50%;
+            transform: translateX(-50%);
+            color: #666;
+            font-size: 12px;
+            white-space: nowrap;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div id="game-wrapper">
+        <div class="notch"></div>
+        <div id="game-container">
+            <canvas id="gameCanvas"></canvas>
+        </div>
+    </div>
+    <div class="controls-hint">点击屏幕攻击 · 点击技能释放 · 空格暂停</div>
+
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+
+        // 游戏画布尺寸 (iPhone 12/13 比例)
+        const W = 390;
+        const H = 844;
+        const dpr = window.devicePixelRatio || 1;
+        canvas.width = W * dpr;
+        canvas.height = H * dpr;
+        canvas.style.width = W + 'px';
+        canvas.style.height = H + 'px';
+        ctx.scale(dpr, dpr);
+
+        // ============ 色彩系统（末日废土风格）============
+        const C = {
+            // 背景
+            bg: '#1a1510',
+            bgDark: '#0f0c09',
+            grid: 'rgba(139, 90, 43, 0.15)',
+            gridStrong: 'rgba(139, 90, 43, 0.3)',
+
+            // 废土色调
+            sand: '#c4a35a',
+            rust: '#8b4513',
+            dirt: '#5c4033',
+            stone: '#6b6b6b',
+
+            // UI
+            panel: 'rgba(20, 16, 12, 0.92)',
+            panelBorder: 'rgba(196, 163, 90, 0.3)',
+            text: '#f0e6d3',
+            textDim: '#a09080',
+            textGold: '#ffd700',
+
+            // 战斗
+            danger: '#e74c3c',
+            dangerGlow: 'rgba(231, 76, 60, 0.4)',
+            health: '#e74c3c',
+            healthBg: 'rgba(60, 30, 20, 0.8)',
+            wall: '#8b6914',
+            wallBg: 'rgba(60, 50, 20, 0.8)',
+
+            // 技能
+            fire: '#ff6b35',
+            fireGlow: 'rgba(255, 107, 53, 0.5)',
+            electric: '#00d4ff',
+            electricGlow: 'rgba(0, 212, 255, 0.5)',
+            team: '#39ff14',
+            teamGlow: 'rgba(57, 255, 20, 0.5)',
+            cooldown: 'rgba(0, 0, 0, 0.65)',
+
+            // 特效
+            bullet: '#ffdd44',
+            bulletTrail: 'rgba(255, 221, 68, 0.3)',
+            explosion: '#ff6600',
+            damageText: '#ff4444',
+            goldSpark: '#ffd700',
+        };
+
+        // ============ 游戏状态 ============
+        const state = {
+            level: 1,
+            wave: 1,
+            totalWaves: 3,
+            gold: 0,
+            kills: 0,
+            baseHP: 1500,
+            baseMaxHP: 1500,
+            wallHP: 2000,
+            wallMaxHP: 2000,
+            teammateOnline: true,
+            teammateTimer: 0,
+            paused: false,
+            gameTime: 0,
+            screenShake: { x: 0, y: 0, intensity: 0 },
+        };
+
+        // ============ 区域定义 ============
+        const HUD_HEIGHT = 70;
+        const BOTTOM_HEIGHT = 140;
+        const BATTLE_TOP = HUD_HEIGHT + 10;
+        const BATTLE_BOTTOM = H - BOTTOM_HEIGHT - 10;
+        const BATTLE_H = BATTLE_BOTTOM - BATTLE_TOP;
+
+        // ============ 游戏对象 ============
+        const player = {
+            x: W / 2,
+            y: BATTLE_BOTTOM - 60,
+            radius: 22,
+            angle: -Math.PI / 2,
+            recoil: 0,
+        };
+
+        const base = {
+            x: W / 2,
+            y: BATTLE_BOTTOM - 15,
+            width: 100,
+            height: 40,
+        };
+
+        const wall = {
+            y: BATTLE_BOTTOM - 70,
+            height: 15,
+        };
+
+        const spawnPoint = {
+            x: W / 2,
+            y: BATTLE_TOP + 40,
+        };
+
+        let enemies = [];
+        let bullets = [];
+        let particles = [];
+        let damageNumbers = [];
+        let goldCoins = [];
+        let waveTip = null;
+
+        const skills = [
+            { name: '燃烧瓶', key: 'Q', cooldown: 8, current: 0, color: C.fire, glow: C.fireGlow, icon: '🔥' },
+            { name: '电网', key: 'W', cooldown: 10, current: 0, color: C.electric, glow: C.electricGlow, icon: '⚡' },
+            { name: '呼叫队友', key: 'E', cooldown: 20, current: 0, color: C.team, glow: C.teamGlow, icon: '📡' },
+        ];
+
+        // ============ 绘制工具函数 ============
+        function drawRoundRect(x, y, w, h, r, fill, stroke) {
+            ctx.beginPath();
+            ctx.moveTo(x + r, y);
+            ctx.lineTo(x + w - r, y);
+            ctx.quadraticCurveTo(x + w, y, x + w, y + r);
+            ctx.lineTo(x + w, y + h - r);
+            ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+            ctx.lineTo(x + r, y + h);
+            ctx.quadraticCurveTo(x, y + h, x, y + h - r);
+            ctx.lineTo(x, y + r);
+            ctx.quadraticCurveTo(x, y, x + r, y);
+            ctx.closePath();
+            if (fill) { ctx.fillStyle = fill; ctx.fill(); }
+            if (stroke) { ctx.strokeStyle = stroke; ctx.stroke(); }
+        }
+
+        function drawGlowCircle(x, y, radius, color, glowColor, glowSize) {
+            ctx.save();
+            ctx.shadowColor = glowColor;
+            ctx.shadowBlur = glowSize;
+            ctx.fillStyle = color;
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawText(text, x, y, options = {}) {
+            const {
+                size = 16,
+                color = C.text,
+                align = 'center',
+                baseline = 'middle',
+                font = "'ZCOOL KuaiLe', sans-serif",
+                stroke = null,
+                strokeWidth = 2,
+            } = options;
+            ctx.font = `${size}px ${font}`;
+            ctx.textAlign = align;
+            ctx.textBaseline = baseline;
+            ctx.fillStyle = color;
+            if (stroke) {
+                ctx.strokeStyle = stroke;
+                ctx.lineWidth = strokeWidth;
+                ctx.strokeText(text, x, y);
+            }
+            ctx.fillText(text, x, y);
+        }
+
+        // ============ 背景绘制 ============
+        function drawBackground() {
+            // 主背景
+            ctx.fillStyle = C.bg;
+            ctx.fillRect(0, 0, W, H);
+
+            // 废土纹理 - 噪点效果
+            ctx.save();
+            ctx.globalAlpha = 0.03;
+            for (let i = 0; i < 200; i++) {
+                const x = Math.random() * W;
+                const y = Math.random() * H;
+                const size = Math.random() * 3;
+                ctx.fillStyle = Math.random() > 0.5 ? C.sand : C.rust;
+                ctx.fillRect(x, y, size, size);
+            }
+            ctx.restore();
+
+            // 战斗区域背景（稍微亮一点）
+            ctx.fillStyle = 'rgba(26, 21, 16, 0.5)';
+            ctx.fillRect(10, BATTLE_TOP, W - 20, BATTLE_H);
+        }
+
+        function drawGrid() {
+            ctx.strokeStyle = C.grid;
+            ctx.lineWidth = 0.5;
+
+            // 竖线
+            for (let x = 30; x < W - 30; x += 40) {
+                ctx.beginPath();
+                ctx.moveTo(x, BATTLE_TOP);
+                ctx.lineTo(x, BATTLE_BOTTOM);
+                ctx.stroke();
+            }
+
+            // 横线
+            for (let y = BATTLE_TOP; y < BATTLE_BOTTOM; y += 40) {
+                ctx.beginPath();
+                ctx.moveTo(10, y);
+                ctx.lineTo(W - 10, y);
+                ctx.stroke();
+            }
+
+            // 战斗区域边框
+            ctx.strokeStyle = C.panelBorder;
+            ctx.lineWidth = 1;
+            ctx.strokeRect(10, BATTLE_TOP, W - 20, BATTLE_H);
+        }
+
+        function drawGroundDetails() {
+            // 地面裂缝
+            ctx.strokeStyle = 'rgba(60, 50, 40, 0.4)';
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(50, BATTLE_BOTTOM - 20);
+            ctx.lineTo(80, BATTLE_BOTTOM - 35);
+            ctx.lineTo(120, BATTLE_BOTTOM - 25);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.moveTo(W - 100, BATTLE_BOTTOM - 30);
+            ctx.lineTo(W - 70, BATTLE_BOTTOM - 45);
+            ctx.lineTo(W - 40, BATTLE_BOTTOM - 35);
+            ctx.stroke();
+
+            // 碎石
+            ctx.fillStyle = 'rgba(80, 70, 60, 0.5)';
+            for (let i = 0; i < 8; i++) {
+                const x = 30 + Math.random() * (W - 60);
+                const y = BATTLE_BOTTOM - 50 + Math.random() * 40;
+                ctx.beginPath();
+                ctx.arc(x, y, 2 + Math.random() * 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+
+        // ============ 游戏元素绘制 ============
+        function drawSpawnPoint() {
+            const { x, y } = spawnPoint;
+
+            // 地面标记
+            ctx.fillStyle = 'rgba(231, 76, 60, 0.15)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 10, 40, 15, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 脉冲效果
+            const pulse = Math.sin(state.gameTime * 3) * 0.3 + 0.7;
+            drawGlowCircle(x, y, 18 * pulse, C.danger, C.dangerGlow, 20);
+
+            // 核心
+            ctx.fillStyle = '#ff5555';
+            ctx.beginPath();
+            ctx.arc(x, y, 10, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 标签背景
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            drawRoundRect(x - 45, y + 25, 90, 22, 4, 'rgba(0,0,0,0.6)');
+            drawText('敌人出生点', x, y + 36, { size: 11, color: C.danger });
+        }
+
+        function drawPath() {
+            ctx.save();
+            ctx.strokeStyle = 'rgba(196, 163, 90, 0.2)';
+            ctx.lineWidth = 3;
+            ctx.setLineDash([10, 8]);
+            ctx.lineCap = 'round';
+
+            // 主路径
+            ctx.beginPath();
+            ctx.moveTo(spawnPoint.x, spawnPoint.y);
+            ctx.lineTo(base.x, wall.y);
+            ctx.stroke();
+
+            // 路径两侧磨损效果
+            ctx.strokeStyle = 'rgba(196, 163, 90, 0.08)';
+            ctx.lineWidth = 20;
+            ctx.beginPath();
+            ctx.moveTo(spawnPoint.x, spawnPoint.y);
+            ctx.lineTo(base.x, wall.y);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        function drawWall() {
+            const y = wall.y;
+            const h = wall.height;
+
+            // 城墙主体
+            ctx.fillStyle = C.wall;
+            ctx.fillRect(30, y, W - 60, h);
+
+            // 砖块纹理
+            ctx.strokeStyle = 'rgba(0,0,0,0.3)';
+            ctx.lineWidth = 1;
+            for (let x = 30; x < W - 60; x += 25) {
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, y + h);
+                ctx.stroke();
+            }
+
+            // 城墙顶部高光
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.fillRect(30, y, W - 60, 3);
+
+            // 城墙标签
+            drawText('城墙', 50, y - 8, { size: 11, color: C.textDim, align: 'left' });
+        }
+
+        function drawBase() {
+            const { x, y, width, height } = base;
+
+            // 地基阴影
+            ctx.fillStyle = 'rgba(0,0,0,0.4)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + 5, width / 2 + 5, 12, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 主体建筑
+            ctx.fillStyle = '#8b5c38';
+            ctx.fillRect(x - width / 2, y - height, width, height);
+
+            // 建筑纹理 - 木板条
+            ctx.strokeStyle = 'rgba(0,0,0,0.2)';
+            ctx.lineWidth = 1;
+            for (let i = 1; i < 5; i++) {
+                const lineY = y - height + (height / 5) * i;
+                ctx.beginPath();
+                ctx.moveTo(x - width / 2, lineY);
+                ctx.lineTo(x + width / 2, lineY);
+                ctx.stroke();
+            }
+
+            // 屋顶
+            ctx.fillStyle = '#6b4226';
+            ctx.beginPath();
+            ctx.moveTo(x - width / 2 - 8, y - height);
+            ctx.lineTo(x, y - height - 30);
+            ctx.lineTo(x + width / 2 + 8, y - height);
+            ctx.closePath();
+            ctx.fill();
+
+            // 屋顶高光
+            ctx.fillStyle = 'rgba(255,255,255,0.08)';
+            ctx.beginPath();
+            ctx.moveTo(x - width / 2 - 8, y - height);
+            ctx.lineTo(x, y - height - 30);
+            ctx.lineTo(x + 5, y - height - 20);
+            ctx.lineTo(x - width / 2 + 5, y - height);
+            ctx.closePath();
+            ctx.fill();
+
+            // 门
+            ctx.fillStyle = '#4a3020';
+            ctx.fillRect(x - 12, y - height + 15, 24, height - 15);
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.fillRect(x - 12, y - height + 15, 24, 3);
+
+            // 基地标签
+            drawText('基地', x, y - height - 38, { size: 12, color: C.textGold });
+        }
+
+        function drawPlayer() {
+            const { x, y, radius, angle, recoil } = player;
+
+            // 阴影
+            ctx.fillStyle = 'rgba(0,0,0,0.3)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + radius + 3, radius * 0.8, 5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 后坐力偏移
+            const rx = x - Math.cos(angle) * recoil;
+            const ry = y - Math.sin(angle) * recoil;
+
+            // 外圈发光
+            ctx.save();
+            ctx.shadowColor = C.electric;
+            ctx.shadowBlur = 15;
+            ctx.fillStyle = '#1a3a4a';
+            ctx.beginPath();
+            ctx.arc(rx, ry, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 身体
+            ctx.fillStyle = '#2a5a6a';
+            ctx.beginPath();
+            ctx.arc(rx, ry, radius - 2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 内圈
+            ctx.fillStyle = '#3a7a8a';
+            ctx.beginPath();
+            ctx.arc(rx, ry, radius - 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 核心
+            ctx.fillStyle = '#00d4ff';
+            ctx.beginPath();
+            ctx.arc(rx, ry, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 核心发光
+            ctx.save();
+            ctx.shadowColor = C.electric;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#88eeff';
+            ctx.beginPath();
+            ctx.arc(rx, ry, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 玩家标签
+            drawText('你', x, y + radius + 18, { size: 12, color: C.electric });
+        }
+
+        function drawEnemy(enemy) {
+            const { x, y, radius, hp, maxHp, type } = enemy;
+
+            // 阴影
+            ctx.fillStyle = 'rgba(0,0,0,0.25)';
+            ctx.beginPath();
+            ctx.ellipse(x, y + radius + 2, radius * 0.7, 4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 身体发光
+            ctx.save();
+            ctx.shadowColor = C.dangerGlow;
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#8b2020';
+            ctx.beginPath();
+            ctx.arc(x, y, radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            // 身体
+            ctx.fillStyle = '#a03030';
+            ctx.beginPath();
+            ctx.arc(x, y, radius - 1, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 眼睛（愤怒表情）
+            ctx.fillStyle = '#ffdddd';
+            ctx.beginPath();
+            ctx.ellipse(x - 5, y - 3, 4, 5, -0.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(x + 5, y - 3, 4, 5, 0.2, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 瞳孔
+            ctx.fillStyle = '#000';
+            ctx.beginPath();
+            ctx.arc(x - 5, y - 2, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.arc(x + 5, y - 2, 2.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 嘴巴
+            ctx.strokeStyle = '#600';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(x, y + 5, 5, 0.2, Math.PI - 0.2);
+            ctx.stroke();
+
+            // 血条背景
+            const barW = radius * 2.5;
+            const barH = 5;
+            const barX = x - barW / 2;
+            const barY = y - radius - 10;
+
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            drawRoundRect(barX - 1, barY - 1, barW + 2, barH + 2, 2, 'rgba(0,0,0,0.6)');
+
+            // 血条
+            const hpRatio = hp / maxHp;
+            const hpColor = hpRatio > 0.5 ? '#4caf50' : hpRatio > 0.25 ? '#ff9800' : '#f44336';
+            ctx.fillStyle = hpColor;
+            ctx.fillRect(barX, barY, barW * hpRatio, barH);
+        }
+
+        function drawBullet(bullet) {
+            // 尾迹
+            ctx.strokeStyle = C.bulletTrail;
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(bullet.x, bullet.y);
+            ctx.lineTo(bullet.x - bullet.vx * 3, bullet.y - bullet.vy * 3);
+            ctx.stroke();
+
+            // 子弹头
+            ctx.save();
+            ctx.shadowColor = C.bullet;
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = C.bullet;
+            ctx.beginPath();
+            ctx.arc(bullet.x, bullet.y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+        }
+
+        function drawParticle(p) {
+            ctx.globalAlpha = p.alpha;
+            ctx.fillStyle = p.color;
+            ctx.beginPath();
+            ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        function drawDamageNumber(dn) {
+            ctx.save();
+            ctx.globalAlpha = dn.alpha;
+
+            // 文字阴影
+            ctx.fillStyle = 'rgba(0,0,0,0.5)';
+            ctx.font = `bold ${dn.size}px 'ZCOOL KuaiLe'`;
+            ctx.textAlign = 'center';
+            ctx.fillText(dn.text, dn.x + 1, dn.y + 1);
+
+            // 主文字
+            ctx.fillStyle = dn.color;
+            ctx.fillText(dn.text, dn.x, dn.y);
+
+            ctx.restore();
+        }
+
+        function drawGoldCoin(coin) {
+            ctx.save();
+            ctx.globalAlpha = coin.alpha;
+
+            // 金币发光
+            ctx.shadowColor = C.goldSpark;
+            ctx.shadowBlur = 10;
+            ctx.fillStyle = '#ffd700';
+            ctx.beginPath();
+            ctx.arc(coin.x, coin.y, 8, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 内圈
+            ctx.fillStyle = '#ffed4a';
+            ctx.beginPath();
+            ctx.arc(coin.x, coin.y, 5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 符号
+            ctx.shadowBlur = 0;
+            ctx.fillStyle = '#b8860b';
+            ctx.font = 'bold 10px sans-serif';
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText('¥', coin.x, coin.y);
+
+            ctx.restore();
+        }
+
+        // ============ UI 绘制 ============
+        function drawTopHUD() {
+            const h = HUD_HEIGHT;
+
+            // HUD 背景
+            ctx.fillStyle = C.panel;
+            ctx.fillRect(0, 0, W, h);
+
+            // 底部渐变过渡
+            const grad = ctx.createLinearGradient(0, h, 0, h + 20);
+            grad.addColorStop(0, C.panel);
+            grad.addColorStop(1, 'rgba(20,16,12,0)');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, h, W, 20);
+
+            // 顶部装饰线
+            ctx.fillStyle = C.panelBorder;
+            ctx.fillRect(0, h - 1, W, 1);
+
+            // 关卡信息
+            drawText(`第 ${state.level} 关`, 20, h / 2, {
+                size: 20,
+                color: C.textGold,
+                align: 'left',
+                stroke: '#000',
+                strokeWidth: 3,
+            });
+
+            // 波次信息
+            const waveText = `波次 ${state.wave}/${state.totalWaves}`;
+            drawText(waveText, W / 2, h / 2, {
+                size: 18,
+                color: C.text,
+                stroke: '#000',
+                strokeWidth: 3,
+            });
+
+            // 暂停按钮
+            const btnX = W - 35;
+            const btnY = h / 2;
+            ctx.fillStyle = 'rgba(255,255,255,0.1)';
+            ctx.beginPath();
+            ctx.arc(btnX, btnY, 22, 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.strokeStyle = 'rgba(255,255,255,0.3)';
+            ctx.lineWidth = 2;
+            ctx.beginPath();
+            ctx.arc(btnX, btnY, 22, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // 暂停图标
+            ctx.fillStyle = C.text;
+            ctx.fillRect(btnX - 5, btnY - 7, 4, 14);
+            ctx.fillRect(btnX + 1, btnY - 7, 4, 14);
+        }
+
+        function drawHealthBars() {
+            const x = 15;
+            const y = HUD_HEIGHT + 8;
+            const barW = 130;
+            const barH = 10;
+
+            // 基地血条
+            drawText('基地', x, y, { size: 11, color: C.textDim, align: 'left' });
+
+            ctx.fillStyle = C.healthBg;
+            drawRoundRect(x + 32, y - 8, barW, barH, 3, C.healthBg);
+
+            const baseRatio = state.baseHP / state.baseMaxHP;
+            const baseColor = baseRatio > 0.3 ? '#e74c3c' : '#ff0000';
+            ctx.fillStyle = baseColor;
+            ctx.fillRect(x + 32, y - 8, barW * baseRatio, barH);
+
+            // 城墙血条
+            drawText('城墙', x, y + 18, { size: 11, color: C.textDim, align: 'left' });
+
+            ctx.fillStyle = C.wallBg;
+            drawRoundRect(x + 32, y + 10, barW, barH, 3, C.wallBg);
+
+            const wallRatio = state.wallHP / state.wallMaxHP;
+            ctx.fillStyle = C.wall;
+            ctx.fillRect(x + 32, y + 10, barW * wallRatio, barH);
+        }
+
+        function drawGoldDisplay() {
+            const x = W - 15;
+            const y = HUD_HEIGHT + 18;
+
+            // 金币图标
+            ctx.save();
+            ctx.shadowColor = C.goldSpark;
+            ctx.shadowBlur = 8;
+            ctx.fillStyle = '#ffd700';
+            ctx.beginPath();
+            ctx.arc(x - 70, y, 10, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.restore();
+
+            ctx.fillStyle = '#ffed4a';
+            ctx.beginPath();
+            ctx.arc(x - 70, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 金币数量
+            drawText(state.gold.toString(), x - 55, y, {
+                size: 18,
+                color: C.textGold,
+                align: 'left',
+                stroke: '#000',
+                strokeWidth: 2,
+            });
+        }
+
+        function drawSkillButtons() {
+            const btnY = H - 75;
+            const spacing = 110;
+            const startX = W / 2 - (skills.length - 1) * spacing / 2;
+
+            skills.forEach((skill, index) => {
+                const x = startX + index * spacing;
+                const radius = 32;
+
+                // 按钮背景阴影
+                ctx.fillStyle = 'rgba(0,0,0,0.4)';
+                ctx.beginPath();
+                ctx.arc(x + 2, btnY + 2, radius, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 按钮外圈
+                ctx.strokeStyle = skill.color;
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(x, btnY, radius, 0, Math.PI * 2);
+                ctx.stroke();
+
+                // 按钮背景
+                ctx.fillStyle = 'rgba(30, 25, 20, 0.9)';
+                ctx.beginPath();
+                ctx.arc(x, btnY, radius - 1, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 技能图标发光
+                if (skill.current <= 0) {
+                    ctx.save();
+                    ctx.shadowColor = skill.glow;
+                    ctx.shadowBlur = 15;
+                    ctx.fillStyle = skill.color;
+                    ctx.beginPath();
+                    ctx.arc(x, btnY, radius - 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.restore();
+                } else {
+                    ctx.fillStyle = skill.color;
+                    ctx.globalAlpha = 0.4;
+                    ctx.beginPath();
+                    ctx.arc(x, btnY, radius - 6, 0, Math.PI * 2);
+                    ctx.fill();
+                    ctx.globalAlpha = 1;
+                }
+
+                // 技能图标内圈
+                ctx.fillStyle = 'rgba(255,255,255,0.15)';
+                ctx.beginPath();
+                ctx.arc(x, btnY, radius - 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                // 冷却遮罩
+                if (skill.current > 0) {
+                    const progress = skill.current / skill.cooldown;
+                    ctx.fillStyle = C.cooldown;
+                    ctx.beginPath();
+                    ctx.moveTo(x, btnY);
+                    ctx.arc(x, btnY, radius, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * progress);
+                    ctx.closePath();
+                    ctx.fill();
+
+                    // 冷却时间
+                    drawText(Math.ceil(skill.current).toString(), x, btnY + 1, {
+                        size: 18,
+                        color: C.text,
+                        stroke: '#000',
+                        strokeWidth: 3,
+                    });
+                }
+
+                // 快捷键提示
+                drawText(skill.key, x + radius - 5, btnY - radius + 8, {
+                    size: 10,
+                    color: C.textDim,
+                });
+
+                // 技能名称
+                drawText(skill.name, x, btnY + radius + 16, {
+                    size: 12,
+                    color: skill.current <= 0 ? C.text : C.textDim,
+                });
+            });
+        }
+
+        function drawTeammateStatus() {
+            const x = W - 55;
+            const y = H - 140;
+            const radius = 22;
+
+            // 背景
+            ctx.fillStyle = state.teammateOnline ? 'rgba(57, 255, 20, 0.15)' : 'rgba(128, 128, 128, 0.15)';
+            ctx.beginPath();
+            ctx.arc(x, y, radius + 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 头像
+            if (state.teammateOnline) {
+                ctx.save();
+                ctx.shadowColor = C.teamGlow;
+                ctx.shadowBlur = 12;
+                ctx.fillStyle = '#2a5a2a';
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            } else {
+                ctx.fillStyle = '#4a4a4a';
+                ctx.beginPath();
+                ctx.arc(x, y, radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 内圈
+            ctx.fillStyle = state.teammateOnline ? '#3a7a3a' : '#666';
+            ctx.beginPath();
+            ctx.arc(x, y, radius - 4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 状态点
+            ctx.fillStyle = state.teammateOnline ? C.team : '#888';
+            ctx.beginPath();
+            ctx.arc(x, y, 6, 0, Math.PI * 2);
+            ctx.fill();
+
+            // 状态文字
+            drawText(state.teammateOnline ? '在线' : '掉线', x, y + radius + 14, {
+                size: 11,
+                color: state.teammateOnline ? C.team : C.textDim,
+            });
+        }
+
+        function drawWaveTip() {
+            if (!waveTip) return;
+
+            ctx.save();
+            ctx.translate(W / 2, waveTip.y);
+            ctx.scale(waveTip.scale, waveTip.scale);
+            ctx.globalAlpha = waveTip.alpha;
+
+            // 文字阴影
+            ctx.fillStyle = 'rgba(0,0,0,0.6)';
+            ctx.font = "bold 48px 'ZCOOL KuaiLe'";
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            ctx.fillText(`第 ${waveTip.wave} 波`, 3, 3);
+
+            // 主文字
+            ctx.fillStyle = C.danger;
+            ctx.shadowColor = C.dangerGlow;
+            ctx.shadowBlur = 20;
+            ctx.fillText(`第 ${waveTip.wave} 波`, 0, 0);
+
+            ctx.restore();
+        }
+
+        function drawBottomBar() {
+            const y = H - BOTTOM_HEIGHT + 10;
+
+            // 底部分隔线
+            ctx.strokeStyle = C.panelBorder;
+            ctx.lineWidth = 1;
+            ctx.beginPath();
+            ctx.moveTo(20, y);
+            ctx.lineTo(W - 20, y);
+            ctx.stroke();
+        }
+
+        // ============ 更新逻辑 ============
+        function spawnEnemy() {
+            const angle = (Math.random() - 0.5) * Math.PI * 0.6;
+            const dist = 60 + Math.random() * 80;
+            enemies.push({
+                x: spawnPoint.x + Math.sin(angle) * dist,
+                y: spawnPoint.y + Math.random() * 30,
+                radius: 14 + Math.random() * 6,
+                speed: 25 + Math.random() * 20,
+                hp: 40 + Math.random() * 30,
+                maxHp: 70,
+                angle: Math.random() * Math.PI * 2,
+                hitFlash: 0,
+            });
+        }
+
+        function spawnDamageNumber(x, y, damage, isCrit) {
+            damageNumbers.push({
+                x, y,
+                text: isCrit ? `暴击 ${damage}!` : `-${damage}`,
+                size: isCrit ? 22 : 16,
+                color: isCrit ? '#ff8800' : C.damageText,
+                alpha: 1,
+                vy: -60,
+                life: 1,
+            });
+        }
+
+        function spawnGoldCoin(x, y) {
+            goldCoins.push({
+                x, y,
+                vy: -80,
+                vx: (Math.random() - 0.5) * 40,
+                alpha: 1,
+                life: 1.5,
+            });
+        }
+
+        function spawnExplosion(x, y, color, count = 8) {
+            for (let i = 0; i < count; i++) {
+                const angle = (Math.PI * 2 / count) * i + Math.random() * 0.5;
+                const speed = 50 + Math.random() * 100;
+                particles.push({
+                    x, y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    radius: 2 + Math.random() * 4,
+                    alpha: 1,
+                    color,
+                    life: 0.5 + Math.random() * 0.5,
+                });
+            }
+        }
+
+        function update(dt) {
+            if (state.paused) return;
+
+            state.gameTime += dt;
+
+            // 屏幕震动衰减
+            if (state.screenShake.intensity > 0) {
+                state.screenShake.intensity *= 0.9;
+                if (state.screenShake.intensity < 0.5) {
+                    state.screenShake.intensity = 0;
+                    state.screenShake.x = 0;
+                    state.screenShake.y = 0;
+                } else {
+                    state.screenShake.x = (Math.random() - 0.5) * state.screenShake.intensity;
+                    state.screenShake.y = (Math.random() - 0.5) * state.screenShake.intensity;
+                }
+            }
+
+            // 玩家后坐力衰减
+            player.recoil *= 0.85;
+
+            // 波次提示动画
+            if (waveTip) {
+                waveTip.timer += dt;
+                const t = waveTip.timer;
+                if (t < 0.3) {
+                    waveTip.scale = 0.3 + (t / 0.3) * 0.9;
+                } else if (t < 0.5) {
+                    waveTip.scale = 1.2 - (t - 0.3) / 0.2 * 0.2;
+                } else if (t < 1.5) {
+                    waveTip.scale = 1;
+                } else if (t < 2) {
+                    waveTip.scale = 1 + (t - 1.5) / 0.5 * 0.3;
+                    waveTip.alpha = 1 - (t - 1.5) / 0.5;
+                    waveTip.y -= 30 * dt;
+                } else {
+                    waveTip = null;
+                }
+            }
+
+            // 技能冷却
+            skills.forEach(skill => {
+                if (skill.current > 0) skill.current -= dt;
+            });
+
+            // 队友掉线逻辑
+            state.teammateTimer += dt;
+            if (state.teammateTimer > 15 && state.teammateOnline) {
+                state.teammateOnline = false;
+            }
+
+            // 敌人更新
+            enemies.forEach((enemy, i) => {
+                // 向基地移动
+                const dx = base.x - enemy.x;
+                const dy = wall.y - enemy.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist > 5) {
+                    enemy.x += (dx / dist) * enemy.speed * dt;
+                    enemy.y += (dy / dist) * enemy.speed * dt;
+                }
+
+                // 受击闪烁衰减
+                if (enemy.hitFlash > 0) enemy.hitFlash -= dt * 5;
+
+                // 到达城墙攻击
+                if (dist < 10) {
+                    state.wallHP -= 10 * dt;
+                    if (state.wallHP <= 0) {
+                        state.wallHP = 0;
+                        state.baseHP -= 15 * dt;
+                    }
+                }
+            });
+
+            // 子弹更新
+            bullets.forEach((bullet, i) => {
+                bullet.x += bullet.vx * dt;
+                bullet.y += bullet.vy * dt;
+                bullet.life -= dt;
+
+                // 碰撞检测
+                enemies.forEach((enemy, ei) => {
+                    const dx = bullet.x - enemy.x;
+                    const dy = bullet.y - enemy.y;
+                    const dist = Math.sqrt(dx * dx + dy * dy);
+                    if (dist < enemy.radius + 5) {
+                        enemy.hp -= bullet.damage;
+                        enemy.hitFlash = 1;
+                        spawnDamageNumber(enemy.x, enemy.y - enemy.radius - 10, bullet.damage, Math.random() > 0.8);
+                        spawnExplosion(bullet.x, bullet.y, C.bullet, 4);
+                        bullets.splice(i, 1);
+
+                        if (enemy.hp <= 0) {
+                            spawnExplosion(enemy.x, enemy.y, C.danger, 12);
+                            spawnGoldCoin(enemy.x, enemy.y);
+                            enemies.splice(ei, 1);
+                            state.kills++;
+                            state.gold += 5;
+                        }
+                    }
+                });
+
+                if (bullet.life <= 0) bullets.splice(i, 1);
+            });
+
+            // 粒子更新
+            particles.forEach((p, i) => {
+                p.x += p.vx * dt;
+                p.y += p.vy * dt;
+                p.vy += 100 * dt; // 重力
+                p.life -= dt;
+                p.alpha = p.life / 0.5;
+                if (p.life <= 0) particles.splice(i, 1);
+            });
+
+            // 伤害数字更新
+            damageNumbers.forEach((dn, i) => {
+                dn.y += dn.vy * dt;
+                dn.vy += 30 * dt;
+                dn.life -= dt;
+                dn.alpha = dn.life;
+                if (dn.life <= 0) damageNumbers.splice(i, 1);
+            });
+
+            // 金币更新
+            goldCoins.forEach((coin, i) => {
+                coin.x += coin.vx * dt;
+                coin.y += coin.vy * dt;
+                coin.vy += 80 * dt;
+                coin.life -= dt;
+                coin.alpha = coin.life / 1.5;
+                if (coin.life <= 0) {
+                    goldCoins.splice(i, 1);
+                }
+            });
+
+            // 随机生成敌人
+            if (Math.random() < 0.015 && enemies.length < 6) {
+                spawnEnemy();
+            }
+
+            // 基地被毁检查
+            if (state.baseHP <= 0) {
+                state.baseHP = 0;
+                state.paused = true;
+            }
+        }
+
+        // ============ 渲染循环 ============
+        function render() {
+            ctx.save();
+
+            // 屏幕震动
+            if (state.screenShake.intensity > 0) {
+                ctx.translate(state.screenShake.x, state.screenShake.y);
+            }
+
+            drawBackground();
+            drawGrid();
+            drawGroundDetails();
+            drawPath();
+            drawSpawnPoint();
+            drawWall();
+            drawBase();
+
+            // 绘制金币
+            goldCoins.forEach(drawGoldCoin);
+
+            // 绘制敌人
+            enemies.forEach(drawEnemy);
+
+            // 绘制玩家
+            drawPlayer();
+
+            // 绘制子弹
+            bullets.forEach(drawBullet);
+
+            // 绘制粒子
+            particles.forEach(drawParticle);
+
+            // 绘制伤害数字
+            damageNumbers.forEach(drawDamageNumber);
+
+            // UI 层
+            drawTopHUD();
+            drawHealthBars();
+            drawGoldDisplay();
+            drawBottomBar();
+            drawSkillButtons();
+            drawTeammateStatus();
+            drawWaveTip();
+
+            ctx.restore();
+        }
+
+        let lastTime = 0;
+        function gameLoop(timestamp) {
+            const dt = Math.min((timestamp - lastTime) / 1000, 0.05);
+            lastTime = timestamp;
+
+            update(dt);
+            render();
+
+            requestAnimationFrame(gameLoop);
+        }
+
+        // ============ 输入处理 ============
+        function getCanvasPos(e) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = W / rect.width;
+            const scaleY = H / rect.height;
+            return {
+                x: (e.clientX - rect.left) * scaleX,
+                y: (e.clientY - rect.top) * scaleY,
+            };
+        }
+
+        canvas.addEventListener('pointerdown', (e) => {
+            const pos = getCanvasPos(e);
+
+            // 检查技能按钮点击
+            const btnY = H - 75;
+            const spacing = 110;
+            const startX = W / 2 - (skills.length - 1) * spacing / 2;
+
+            let skillClicked = false;
+            skills.forEach((skill, index) => {
+                const bx = startX + index * spacing;
+                const dist = Math.sqrt((pos.x - bx) ** 2 + (pos.y - btnY) ** 2);
+                if (dist < 35 && skill.current <= 0) {
+                    skill.current = skill.cooldown;
+                    skillClicked = true;
+
+                    // 技能特效
+                    spawnExplosion(bx, btnY, skill.color, 10);
+                    state.screenShake.intensity = 3;
+
+                    // 呼叫队友
+                    if (index === 2) {
+                        state.teammateOnline = true;
+                        state.teammateTimer = 0;
+                    }
+                }
+            });
+
+            if (skillClicked) return;
+
+            // 检查暂停按钮
+            const pauseDist = Math.sqrt((pos.x - (W - 35)) ** 2 + (pos.y - 35) ** 2);
+            if (pauseDist < 25) {
+                state.paused = !state.paused;
+                return;
+            }
+
+            // 战斗区域点击 - 发射子弹
+            if (pos.y > BATTLE_TOP && pos.y < BATTLE_BOTTOM - 80) {
+                const angle = Math.atan2(pos.y - player.y, pos.x - player.x);
+                player.angle = angle;
+                player.recoil = 5;
+
+                bullets.push({
+                    x: player.x,
+                    y: player.y,
+                    vx: Math.cos(angle) * 400,
+                    vy: Math.sin(angle) * 400,
+                    damage: 15 + Math.floor(Math.random() * 10),
+                    life: 2,
+                });
+
+                // 发射特效
+                spawnExplosion(
+                    player.x + Math.cos(angle) * 25,
+                    player.y + Math.sin(angle) * 25,
+                    C.bullet,
+                    5
+                );
+                state.screenShake.intensity = 2;
+            }
+        });
+
+        // 键盘控制
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                state.paused = !state.paused;
+            }
+            if (e.key === 'q' || e.key === 'Q') {
+                if (skills[0].current <= 0) {
+                    skills[0].current = skills[0].cooldown;
+                    spawnExplosion(W / 2 - 110, H - 75, skills[0].color, 10);
+                }
+            }
+            if (e.key === 'w' || e.key === 'W') {
+                if (skills[1].current <= 0) {
+                    skills[1].current = skills[1].cooldown;
+                    spawnExplosion(W / 2, H - 75, skills[1].color, 10);
+                }
+            }
+            if (e.key === 'e' || e.key === 'E') {
+                if (skills[2].current <= 0) {
+                    skills[2].current = skills[2].cooldown;
+                    spawnExplosion(W / 2 + 110, H - 75, skills[2].color, 10);
+                    state.teammateOnline = true;
+                    state.teammateTimer = 0;
+                }
+            }
+        });
+
+        // 启动
+        waveTip = { wave: 1, scale: 0.3, alpha: 1, y: BATTLE_TOP + BATTLE_H / 2 - 50, timer: 0 };
+        requestAnimationFrame(gameLoop);
+    </script>
+</body>
+</html>
